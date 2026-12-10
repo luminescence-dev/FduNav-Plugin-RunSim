@@ -1,0 +1,13 @@
+node_modules/
+dist/
+package.zip
+.src-js-backup/
+*.tsbuildinfo
+vite.config.*.timestamp-*
+.DS_Store
+Thumbs.db
+*.log
+.idea
+.env
+.env.*
+!.env.example
