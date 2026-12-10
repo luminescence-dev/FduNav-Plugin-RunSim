@@ -1,0 +1,29 @@
+{
+  "apiVersion": 1,
+  "id": "com.github.narcissus.run-sim",
+  "name": "跑步模拟器",
+  "version": "1.3.0",
+  "description": "跑步模拟器：桌面端跑步模拟小工具，设置场景、圈数与配速即可开始一段模拟，可随时取消。",
+  "permissions": [
+    "tasks"
+  ],
+  "accessPermissions": [
+    "net"
+  ],
+  "hostPermissions": [
+    "https://sport.fudan.edu.cn"
+  ],
+  "pages": [
+    {
+      "id": "planner",
+      "title": "跑步模拟器",
+      "entry": "index.html"
+    }
+  ],
+  "operations": {
+    "entry": "worker.html",
+    "tasks": [
+      "run-sim.timer"
+    ]
+  }
+}
