@@ -9,7 +9,8 @@ const LABEL: Record<string, string> = {
     queued: '等待执行', pending: '等待执行', running: '执行中', cancelling: '取消中'
 }
 const TYPES: Record<string, [number, number]> = {
-    '早操': [28, 1], '课外活动': [33, 2], '夜跑': [38, 3], '自由跑': [43, 4]
+    // 自由跑（route_id 43, route_type 4）已被服务端下线，不再提供
+    '早操': [28, 1], '课外活动': [33, 2], '夜跑': [38, 3]
 }
 const STATUS: Record<string, string> = {
     waiting: '等待中', running: '执行中', done: '已完成', missed: '已错过', cancelled: '已取消'
@@ -369,7 +370,6 @@ export function App() {
                         <option>早操</option>
                         <option>课外活动</option>
                         <option>夜跑</option>
-                        <option>自由跑</option>
                     </select>
                 </label>
                 <label>圈数

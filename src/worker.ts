@@ -49,6 +49,22 @@ async function post(path: string, body: Record<string, unknown>, token: string) 
     )
 }
 
+type ServiceReply = { status?: number; body?: { status?: unknown; message?: string } } | undefined
+
+function describeReply(reply: ServiceReply, fallback: string): string {
+    const code = String(reply?.body?.status ?? reply?.status ?? '')
+    const message = reply?.body?.message
+    if (!message || message === 'An internal server error occurred.') {
+        if (code === '500') return '服务端 500：多为路线已下线或当前不在打卡时段'
+        if (code === '201') return '服务端 201：token 失效或与 userid 不匹配'
+        if (code === '202') return '服务端 202：请求体缺少 userid 或 token'
+        if (code === '403') return '服务端 403：run_id 不属于当前账号'
+        if (code === '405') return '服务端 405：请求方法不被接受'
+    }
+    if (message) return message
+    return code ? `服务端返回 ${code}` : fallback
+}
+
 async function readSchedules(): Promise<ScheduleItem[]> {
     try {
         const saved = await storageCall<ScheduleItem[] | null>('get', 'schedules')
@@ -210,7 +226,7 @@ async function run({taskId, type, input}: Job): Promise<void> {
     const biz = started?.body?.status
     if (String(biz ?? started?.status) !== '200') {
         await settleSchedule(scheduleId, 'missed', '启动失败')
-        await tasksCall('finish', {taskId, error: '启动失败：' + (started?.body?.message ?? biz)})
+        await tasksCall('finish', {taskId, error: '启动失败：' + describeReply(started, String(biz))})
         return
     }
     const runId = started?.body?.data?.run_id
@@ -238,7 +254,7 @@ async function run({taskId, type, input}: Job): Promise<void> {
         const pageBiz = reply?.body?.status
         if (String(pageBiz ?? reply?.status) !== '200') {
             await settleSchedule(scheduleId, 'missed', `${page.path} 失败`)
-            await tasksCall('finish', {taskId, error: `${page.path} 失败：${reply?.body?.message ?? pageBiz}`})
+            await tasksCall('finish', {taskId, error: `${page.path} 失败：${describeReply(reply, String(pageBiz))}`})
             return
         }
     }
